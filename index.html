@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>味觉工坊 · 点菜系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f0;
+    --bg-deep: #f0e8da;
+    --surface: #ffffff;
+    --surface-warm: #fdf8f2;
+    --accent: #c0522e;
+    --accent-light: #e8734a;
+    --accent-glow: rgba(192, 82, 46, 0.12);
+    --gold: #b8860b;
+    --gold-light: #daa520;
+    --text-primary: #2c1810;
+    --text-secondary: #6b5544;
+    --text-muted: #a89484;
+    --border: #e8ddd0;
+    --border-light: #f0e8da;
+    --success: #4a7c59;
+    --danger: #b83a3a;
+    --shadow-sm: 0 1px 3px rgba(44,24,16,0.06);
+    --shadow-md: 0 4px 16px rgba(44,24,16,0.08);
+    --shadow-lg: 0 8px 32px rgba(44,24,16,0.12);
+    --shadow-xl: 0 16px 48px rgba(44,24,16,0.16);
+    --radius: 12px;
+    --radius-lg: 20px;
+    --font-display: 'Noto Serif SC', serif;
+    --font-body: 'Noto Sans SC', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ====== Header ====== */
+  .app-header {
+    background: linear-gradient(135deg, #2c1810 0%, #4a2c1a 100%);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .app-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: var(--font-display);
+    color: #faf6f0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .logo-sub {
+    font-family: var(--font-body);
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-top: 1px;
+  }
+
+  .mode-switch {
+    display: flex;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(250,246,240,0.5);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: var(--font-body);
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ====== Navigation Tabs ====== */
+  .nav-tabs {
+    display: flex;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-light);
+    position: sticky;
+    top: 72px;
+    z-index: 99;
+  }
+
+  .nav-tab {
+    flex: 1;
+    padding: 12px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+    font-family: var(--font-body);
+  }
+
+  .nav-tab.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .nav-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .nav-tab .tab-badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 28px);
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    border-radius: 10px;
+    text-align: center;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  /* ====== Page Container ====== */
+  .page-container {
+    padding: 16px;
+    padding-bottom: 100px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ====== Search Bar ====== */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.3s;
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .search-bar .icon { color: var(--text-muted); font-size: 16px; }
+
+  .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: transparent;
+  }
+
+  .search-bar input::placeholder { color: var(--text-muted); }
+
+  /* ====== Category Tabs ====== */
+  .category-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+
+  .category-scroll::-webkit-scrollbar { display: none; }
+
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: var(--font-body);
+  }
+
+  .cat-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(192,82,46,0.3);
+  }
+
+  /* ====== Dish Card ====== */
+  .dish-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dish-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    display: flex;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dish-card:active {
+    transform: scale(0.98);
+  }
+
+  .dish-img {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    object-fit: cover;
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: var(--text-muted);
+  }
+
+  .dish-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dish-info {
+    flex: 1;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .dish-name {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .dish-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .dish-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .dish-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+
+  .dish-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .dish-price {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .dish-price .unit {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .add-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(192,82,46,0.3);
+  }
+
+  .add-btn:hover {
+    background: var(--accent-light);
+    transform: scale(1.1);
+  }
+
+  /* ====== Detail Modal ====== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,24,16,0.6);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.show {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-content {
+    background: var(--bg);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    border-radius: 24px 24px 0 0;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-header-img {
+    width: 100%;
+    height: 240px;
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-header-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(44,24,16,0.5);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .modal-body {
+    padding: 24px 20px;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .modal-price {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .modal-section {
+    margin-bottom: 20px;
+  }
+
+  .modal-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .modal-section-title .dot {
+    width: 4px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .modal-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .ingredients-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ingredient-chip {
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .modal-add-bar {
+    padding: 16px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    bottom: 0;
+  }
+
+  .modal-add-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .modal-add-btn:hover { background: var(--accent-light); }
+
+  /* ====== Cart Page ====== */
+  .cart-empty {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .cart-empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .cart-empty-text {
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+
+  .cart-item {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    position: relative;
+  }
+
+  .cart-item-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .cart-item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cart-item-name {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .cart-item-price {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .qty-num {
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .cart-summary {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+    box-shadow: 0 -4px 16px rgba(44,24,16,0.1);
+  }
+
+  .cart-total {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .cart-total .amount {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .order-btn {
+    padding: 12px 32px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(192,82,46,0.3);
+  }
+
+  .order-btn:hover { background: var(--accent-light); }
+
+  /* ====== Admin Page ====== */
+  .admin-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    margin-bottom: 12px;
+  }
+
+  .admin-card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: var(--bg);
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    background: var(--surface);
+  }
+
+  textarea.form-input {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .form-row .form-group { flex: 1; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(192,82,46,0.25);
+    margin-top: 4px;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(192,82,46,0.35);
+  }
+
+  .submit-btn.secondary {
+    background: var(--surface);
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    box-shadow: none;
+  }
+
+  .submit-btn.danger {
+    background: var(--danger);
+    box-shadow: 0 4px 12px rgba(184,58,58,0.25);
+  }
+
+  /* Admin dish list */
+  .admin-dish-item {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+  }
+
+  .admin-dish-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .admin-dish-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .admin-dish-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .admin-dish-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .admin-dish-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .admin-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .admin-act-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .admin-act-btn.edit:hover {
+    border-color: var(--gold);
+    background: rgba(184,134,11,0.08);
+  }
+
+  .admin-act-btn.delete:hover {
+    border-color: var(--danger);
+    background: rgba(184,58,58,0.08);
+  }
+
+  /* ====== Orders Page ====== */
+  .order-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    margin-bottom: 12px;
+  }
+
+  .order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .order-id {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .order-status {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .order-status.pending {
+    background: rgba(184,134,11,0.1);
+    color: var(--gold);
+  }
+
+  .order-status.done {
+    background: rgba(74,124,89,0.1);
+    color: var(--success);
+  }
+
+  .order-items {
+    margin-bottom: 10px;
+  }
+
+  .order-item-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 4px 0;
+    color: var(--text-secondary);
+  }
+
+  .order-total-line {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .order-total-line .amount {
+    color: var(--accent);
+    font-family: var(--font-display);
+  }
+
+  .order-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* ====== Toast ====== */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--text-primary);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ====== Empty State ====== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.3;
+  }
+
+  .empty-text {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* ====== Animations ====== */
+  .dish-card {
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .dish-card:nth-child(1) { animation-delay: 0s; }
+  .dish-card:nth-child(2) { animation-delay: 0.05s; }
+  .dish-card:nth-child(3) { animation-delay: 0.1s; }
+  .dish-card:nth-child(4) { animation-delay: 0.15s; }
+  .dish-card:nth-child(5) { animation-delay: 0.2s; }
+  .dish-card:nth-child(6) { animation-delay: 0.25s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====== Image Upload Preview ====== */
+  .img-upload-area {
+    width: 100%;
+    height: 120px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .img-upload-area:hover {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .img-upload-area.has-img {
+    border-style: solid;
+    border-color: var(--accent);
+  }
+
+  .img-upload-area .upload-icon {
+    font-size: 28px;
+    margin-bottom: 4px;
+    opacity: 0.5;
+  }
+
+  .img-upload-area .upload-text {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .img-upload-area img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+
+  .img-upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* ====== Responsive ====== */
+  @media (min-width: 481px) {
+    body {
+      box-shadow: 0 0 60px rgba(44,24,16,0.1);
+    }
+  }
+
+  /* Add number animation */
+  @keyframes popIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop-in { animation: popIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="app-logo">
+      <div class="logo-icon">味</div>
+      <div>
+        <div class="logo-text">味觉工坊</div>
+        <div class="logo-sub">FLAVOR WORKSHOP</div>
+      </div>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" onclick="switchMode('client')">客户端</button>
+      <button class="mode-btn" onclick="switchMode('admin')">管理端</button>
+    </div>
+  </div>
+</header>
+
+<!-- ====== CLIENT MODE ====== -->
+<div id="clientMode">
+  <nav class="nav-tabs" id="clientNav">
+    <button class="nav-tab active" onclick="switchTab('menu')">点菜</button>
+    <button class="nav-tab" onclick="switchTab('cart')">
+      购物车
+      <span class="tab-badge" id="cartBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('orders')">订单</button>
+  </nav>
+
+  <!-- Menu Page -->
+  <div id="menuPage" class="page active">
+    <div class="page-container">
+      <div class="search-bar">
+        <span class="icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="搜索菜品..." oninput="renderDishes()">
+      </div>
+      <div class="category-scroll" id="categoryScroll"></div>
+      <div class="dish-grid" id="dishGrid"></div>
+    </div>
+  </div>
+
+  <!-- Cart Page -->
+  <div id="cartPage" class="page">
+    <div class="page-container" id="cartContainer"></div>
+  </div>
+
+  <!-- Orders Page -->
+  <div id="ordersPage" class="page">
+    <div class="page-container" id="ordersContainer"></div>
+  </div>
+</div>
+
+<!-- ====== ADMIN MODE ====== -->
+<div id="adminMode" style="display:none">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchAdminTab('add')">添加菜品</button>
+    <button class="nav-tab" onclick="switchAdminTab('manage')">菜品管理</button>
+    <button class="nav-tab" onclick="switchAdminTab('orders')">订单管理</button>
+  </nav>
+
+  <div id="adminAddPage" class="page active">
+    <div class="page-container">
+      <div class="admin-card">
+        <div class="admin-card-title">📝 新增菜品</div>
+
+        <div class="form-group">
+          <label class="form-label">菜品图片</label>
+          <div class="img-upload-area" id="imgUploadArea">
+            <span class="upload-icon">📷</span>
+            <span class="upload-text">点击上传图片（可选）</span>
+            <input type="file" accept="image/*" onchange="handleImageUpload(event)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">菜品名称 *</label>
+          <input type="text" class="form-input" id="formName" placeholder="例如：红烧狮子头">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">价格（元）*</label>
+            <input type="number" class="form-input" id="formPrice" placeholder="0.00" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">分类 *</label>
+            <select class="form-input" id="formCategory">
+              <option value="热菜">热菜</option>
+              <option value="凉菜">凉菜</option>
+              <option value="汤品">汤品</option>
+              <option value="主食">主食</option>
+              <option value="饮品">饮品</option>
+              <option value="甜点">甜点</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">食材（用逗号分隔）</label>
+          <input type="text" class="form-input" id="formIngredients" placeholder="例如：五花肉, 酱油, 冰糖, 八角">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">制作方法</label>
+          <textarea class="form-input" id="formMethod" placeholder="详细描述制作步骤..."></textarea>
+        </div>
+
+        <button class="submit-btn" onclick="saveDish()">添加菜品</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminManagePage" class="page">
+    <div class="page-container" id="adminDishList"></div>
+  </div>
+
+  <div id="adminOrdersPage" class="page">
+    <div class="page-container" id="adminOrdersContainer"></div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header-img" id="modalImg">
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-price" id="modalPrice"></div>
+
+      <div class="modal-section">
+        <div class="modal-section-title"><span class="dot"></span>食材</div>
+        <div class="ingredients-list" id="modalIngredients"></div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title"><span class="dot"></span>制作方法</div>
+        <div class="modal-text" id="modalMethod"></div>
+      </div>
+    </div>
+    <div class="modal-add-bar">
+      <button class="modal-add-btn" id="modalAddBtn" onclick="addToCartFromModal()">
+        加入购物车
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+const DEFAULT_DISHES = [
+  {
+    id: 1, name: '红烧狮子头', price: 58, category: '热菜',
+    image: '',
+    emoji: '🥩',
+    ingredients: ['五花肉', '荸荠', '鸡蛋', '生抽', '老抽', '冰糖', '八角', '葱姜'],
+    method: '1. 五花肉剁成肉泥，加入切碎的荸荠、鸡蛋、盐、料酒搅拌上劲\n2. 将肉馅团成大丸子，入油锅炸至表面金黄捞出\n3. 锅中放少许油，加冰糖炒糖色，放入丸子\n4. 加入生抽、老抽、八角、葱姜，加水没过丸子\n5. 大火烧开转小火炖40分钟，大火收汁即可'
+  },
+  {
+    id: 2, name: '清蒸鲈鱼', price: 68, category: '热菜',
+    image: '',
+    emoji: '🐟',
+    ingredients: ['鲈鱼', '葱', '姜', '蒸鱼豉油', '料酒', '红椒'],
+    method: '1. 鲈鱼清洗干净，两面划刀，抹上料酒和少许盐腌制10分钟\n2. 盘中铺上葱姜，放上鱼，鱼身上也铺葱姜丝\n3. 水开后上锅大火蒸8分钟，关火虚蒸2分钟\n4. 取出倒掉盘中汤汁，铺上新鲜葱丝和红椒丝\n5. 淋上蒸鱼豉油，浇上热油即可'
+  },
+  {
+    id: 3, name: '麻婆豆腐', price: 32, category: '热菜',
+    image: '',
+    emoji: '🌶️',
+    ingredients: ['嫩豆腐', '牛肉末', '豆瓣酱', '花椒粉', '辣椒面', '蒜苗'],
+    method: '1. 豆腐切成1.5厘米方块，入淡盐水中浸泡5分钟\n2. 锅中热油，炒香牛肉末，加入豆瓣酱炒出红油\n3. 加入适量水烧开，放入豆腐块轻轻推动\n4. 中火炖3分钟入味，用水淀粉勾薄芡\n5. 撒上花椒粉、蒜苗碎，淋少许香油出锅'
+  },
+  {
+    id: 4, name: '宫保鸡丁', price: 38, category: '热菜',
+    image: '',
+    emoji: '🍗',
+    ingredients: ['鸡胸肉', '花生米', '干辣椒', '花椒', '葱', '蒜', '黄瓜'],
+    method: '1. 鸡胸肉切丁，加料酒、生抽、淀粉腌制15分钟\n2. 碗中调汁：醋、糖、生抽、淀粉水拌匀备用\n3. 锅中热油，小火炸花生米至酥脆捞出\n4. 锅留底油，爆香干辣椒和花椒，放入鸡丁滑炒至变色\n5. 加入葱蒜和黄瓜丁翻炒，倒入碗汁快速翻炒，放入花生米出锅'
+  },
+  {
+    id: 5, name: '拍黄瓜', price: 18, category: '凉菜',
+    image: '',
+    emoji: '🥒',
+    ingredients: ['黄瓜', '蒜', '小米椒', '醋', '生抽', '香油', '白糖'],
+    method: '1. 黄瓜洗净，用刀面拍碎，切成小段\n2. 加入盐腌5分钟，倒掉多余水分\n3. 蒜切末，小米椒切圈\n4. 加入蒜末、小米椒、醋、生抽、白糖、香油拌匀\n5. 放入冰箱冷藏15分钟后食用更佳'
+  },
+  {
+    id: 6, name: '酸辣汤', price: 22, category: '汤品',
+    image: '',
+    emoji: '🍜',
+    ingredients: ['豆腐', '鸡蛋', '木耳', '笋丝', '火腿', '香菜', '醋', '胡椒粉'],
+    method: '1. 豆腐、木耳、火腿切丝备用\n2. 锅中加水烧开，放入豆腐丝、木耳丝、笋丝、火腿丝\n3. 加入生抽、盐调味，煮3分钟\n4. 水淀粉勾芡，打入蛋花\n5. 加入醋和白胡椒粉调味，撒香菜碎出锅'
+  },
+  {
+    id: 7, name: '扬州炒饭', price: 28, category: '主食',
+    image: '',
+    emoji: '🍚',
+    ingredients: ['隔夜饭', '鸡蛋', '虾仁', '火腿', '青豆', '玉米', '胡萝卜'],
+    method: '1. 鸡蛋打散，虾仁去虾线切小段，其他配料切丁\n2. 热锅凉油，倒入蛋液快速炒散成蛋碎\n3. 加入虾仁、火腿丁、蔬菜丁翻炒至熟\n4. 倒入隔夜饭，大火翻炒，用锅铲打散饭粒\n5. 加入蛋碎、盐、少许生抽，大火翻炒均匀即可'
+  },
+  {
+    id: 8, name: '杨枝甘露', price: 26, category: '甜点',
+    image: '',
+    emoji: '🥭',
+    ingredients: ['芒果', '西柚', '椰浆', '牛奶', '西米', '淡奶油'],
+    method: '1. 西米煮至透明，过凉水备用\n2. 芒果取肉，一半打成泥，一半切小块\n3. 西柚取肉撕小块备用\n4. 椰浆、牛奶、芒果泥混合搅匀\n5. 加入西米、芒果块、西柚肉，冷藏后饮用'
+  }
+];
+
+function getDishes() {
+  const stored = localStorage.getItem('wj_dishes');
+  if (stored) return JSON.parse(stored);
+  localStorage.setItem('wj_dishes', JSON.stringify(DEFAULT_DISHES));
+  return DEFAULT_DISHES;
+}
+
+function saveDishes(dishes) {
+  localStorage.setItem('wj_dishes', JSON.stringify(dishes));
+}
+
+function getCart() {
+  return JSON.parse(localStorage.getItem('wj_cart') || '[]');
+}
+
+function saveCart(cart) {
+  localStorage.setItem('wj_cart', JSON.stringify(cart));
+}
+
+function getOrders() {
+  return JSON.parse(localStorage.getItem('wj_orders') || '[]');
+}
+
+function saveOrders(orders) {
+  localStorage.setItem('wj_orders', JSON.stringify(orders));
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== MODE SWITCH =====
+let currentMode = 'client';
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && mode === 'client') || (i === 1 && mode === 'admin'));
+  });
+  document.getElementById('clientMode').style.display = mode === 'client' ? '' : 'none';
+  document.getElementById('adminMode').style.display = mode === 'admin' ? '' : 'none';
+  if (mode === 'admin') {
+    renderAdminDishes();
+    renderAdminOrders();
+  }
+}
+
+// ===== CLIENT TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('#clientNav .nav-tab').forEach((b, i) => {
+    b.classList.toggle('active', ['menu','cart','orders'][i] === tab);
+  });
+  document.getElementById('menuPage').classList.toggle('active', tab === 'menu');
+  document.getElementById('cartPage').classList.toggle('active', tab === 'cart');
+  document.getElementById('ordersPage').classList.toggle('active', tab === 'orders');
+  if (tab === 'cart') renderCart();
+  if (tab === 'orders') renderOrders();
+}
+
+// ===== ADMIN TABS =====
+function switchAdminTab(tab) {
+  document.querySelectorAll('#adminMode .nav-tab').forEach((b, i) => {
+    b.classList.toggle('active', ['add','manage','orders'][i] === tab);
+  });
+  document.getElementById('adminAddPage').classList.toggle('active', tab === 'add');
+  document.getElementById('adminManagePage').classList.toggle('active', tab === 'manage');
+  document.getElementById('adminOrdersPage').classList.toggle('active', tab === 'orders');
+  if (tab === 'manage') renderAdminDishes();
+  if (tab === 'orders') renderAdminOrders();
+}
+
+// ===== CATEGORIES =====
+let currentCategory = '全部';
+
+function renderCategories() {
+  const dishes = getDishes();
+  const cats = ['全部', ...new Set(dishes.map(d => d.category))];
+  const el = document.getElementById('categoryScroll');
+  el.innerHTML = cats.map(c =>
+    `<button class="cat-chip ${c === currentCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
+  ).join('');
+}
+
+function selectCategory(cat) {
+  currentCategory = cat;
+  renderCategories();
+  renderDishes();
+}
+
+// ===== RENDER DISHES =====
+function renderDishes() {
+  const dishes = getDishes();
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  let filtered = dishes;
+
+  if (currentCategory !== '全部') {
+    filtered = filtered.filter(d => d.category === currentCategory);
+  }
+  if (search) {
+    filtered = filtered.filter(d =>
+      d.name.toLowerCase().includes(search) ||
+      d.ingredients.some(i => i.toLowerCase().includes(search))
+    );
+  }
+
+  const grid = document.getElementById('dishGrid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🍽️</div>
+        <div class="empty-text">暂无菜品</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(d => `
+    <div class="dish-card" onclick="showDetail(${d.id})">
+      <div class="dish-img">
+        ${d.image ? `<img src="${d.image}" alt="${d.name}">` : `<span>${d.emoji || '🍽️'}</span>`}
+      </div>
+      <div class="dish-info">
+        <div>
+          <div class="dish-name">${d.name}</div>
+          <div class="dish-tags">
+            <span class="dish-tag">${d.category}</span>
+            ${d.ingredients.slice(0, 3).map(i => `<span class="dish-tag">${i}</span>`).join('')}
+          </div>
+          <div class="dish-desc">${d.method.split('\n')[0]}</div>
+        </div>
+        <div class="dish-bottom">
+          <div class="dish-price"><span class="unit">¥</span>${d.price}</div>
+          <button class="add-btn" onclick="event.stopPropagation(); addToCart(${d.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== DETAIL MODAL =====
+let currentDetailId = null;
+
+function showDetail(id) {
+  currentDetailId = id;
+  const d = getDishes().find(x => x.id === id);
+  if (!d) return;
+
+  const imgEl = document.getElementById('modalImg');
+  if (d.image) {
+    imgEl.innerHTML = `<button class="modal-close" onclick="closeDetailModal()">✕</button><img src="${d.image}" alt="${d.name}">`;
+  } else {
+    imgEl.innerHTML = `<button class="modal-close" onclick="closeDetailModal()">✕</button><span style="font-size:80px">${d.emoji || '🍽️'}</span>`;
+  }
+
+  document.getElementById('modalTitle').textContent = d.name;
+  document.getElementById('modalPrice').textContent = `¥${d.price}`;
+  document.getElementById('modalIngredients').innerHTML =
+    d.ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('');
+  document.getElementById('modalMethod').innerHTML = d.method.replace(/\n/g, '<br>');
+  document.getElementById('modalAddBtn').innerHTML = `加入购物车 · ¥${d.price}`;
+
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+function closeModal(e) {
+  if (e.target === e.currentTarget) closeDetailModal();
+}
+
+function addToCartFromModal() {
+  if (currentDetailId) {
+    addToCart(currentDetailId);
+    closeDetailModal();
+  }
+}
+
+// ===== CART =====
+function addToCart(id) {
+  const dishes = getDishes();
+  const d = dishes.find(x => x.id === id);
+  if (!d) return;
+
+  const cart = getCart();
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ id: d.id, name: d.name, price: d.price, image: d.image, emoji: d.emoji, qty: 1 });
+  }
+  saveCart(cart);
+  updateCartBadge();
+  showToast(`已加入 ${d.name}`);
+}
+
+function updateCartBadge() {
+  const cart = getCart();
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  if (total > 0) {
+    badge.style.display = '';
+    badge.textContent = total;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderCart() {
+  const cart = getCart();
+  const container = document.getElementById('cartContainer');
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <div class="cart-empty-text">购物车还是空的~<br>去点几道好吃的吧</div>
+      </div>`;
+    return;
+  }
+
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+
+  container.innerHTML = `
+    ${cart.map(c => `
+      <div class="cart-item">
+        <div class="cart-item-img">
+          ${c.image ? `<img src="${c.image}">` : `<span>${c.emoji || '🍽️'}</span>`}
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${c.name}</div>
+          <div class="cart-item-price">¥${c.price}</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${c.id}, -1)">−</button>
+          <span class="qty-num">${c.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${c.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('')}
+    <div style="height:80px"></div>
+    <div class="cart-summary">
+      <div class="cart-total">合计 <span class="amount">¥${total.toFixed(2)}</span></div>
+      <button class="order-btn" onclick="placeOrder()">下单 (${cart.reduce((s,c)=>s+c.qty,0)}件)</button>
+    </div>
+  `;
+}
+
+function changeQty(id, delta) {
+  const cart = getCart();
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    const idx = cart.indexOf(item);
+    cart.splice(idx, 1);
+  }
+  saveCart(cart);
+  updateCartBadge();
+  renderCart();
+}
+
+function placeOrder() {
+  const cart = getCart();
+  if (cart.length === 0) return;
+
+  const orders = getOrders();
+  const order = {
+    id: Date.now(),
+    items: [...cart],
+    total: cart.reduce((s, c) => s + c.price * c.qty, 0),
+    status: 'pending',
+    time: new Date().toLocaleString('zh-CN')
+  };
+  orders.unshift(order);
+  saveOrders(orders);
+
+  saveCart([]);
+  updateCartBadge();
+  showToast('下单成功！请稍候');
+  switchTab('orders');
+}
+
+// ===== ORDERS =====
+function renderOrders() {
+  const orders = getOrders();
+  const container = document.getElementById('ordersContainer');
+
+  if (orders.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-text">暂无订单</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = orders.map(o => `
+    <div class="order-card">
+      <div class="order-header">
+        <span class="order-id">订单 #${String(o.id).slice(-6)}</span>
+        <span class="order-status ${o.status}">${o.status === 'pending' ? '制作中' : '已完成'}</span>
+      </div>
+      <div class="order-items">
+        ${o.items.map(i => `
+          <div class="order-item-line">
+            <span>${i.name} × ${i.qty}</span>
+            <span>¥${(i.price * i.qty).toFixed(2)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="order-total-line">
+        <span>合计</span>
+        <span class="amount">¥${o.total.toFixed(2)}</span>
+      </div>
+      <div class="order-time">🕐 ${o.time}</div>
+    </div>
+  `).join('');
+}
+
+// ===== ADMIN =====
+let editingId = null;
+let uploadedImage = '';
+
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    uploadedImage = ev.target.result;
+    const area = document.getElementById('imgUploadArea');
+    area.classList.add('has-img');
+    area.innerHTML = `<img src="${uploadedImage}"><input type="file" accept="image/*" onchange="handleImageUpload(event)">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetForm() {
+  document.getElementById('formName').value = '';
+  document.getElementById('formPrice').value = '';
+  document.getElementById('formCategory').value = '热菜';
+  document.getElementById('formIngredients').value = '';
+  document.getElementById('formMethod').value = '';
+  uploadedImage = '';
+  editingId = null;
+  const area = document.getElementById('imgUploadArea');
+  area.classList.remove('has-img');
+  area.innerHTML = `<span class="upload-icon">📷</span><span class="upload-text">点击上传图片（可选）</span><input type="file" accept="image/*" onchange="handleImageUpload(event)">`;
+}
+
+function saveDish() {
+  const name = document.getElementById('formName').value.trim();
+  const price = parseFloat(document.getElementById('formPrice').value);
+  const category = document.getElementById('formCategory').value;
+  const ingredients = document.getElementById('formIngredients').value.trim();
+  const method = document.getElementById('formMethod').value.trim();
+
+  if (!name) { showToast('请输入菜品名称'); return; }
+  if (isNaN(price) || price < 0) { showToast('请输入有效价格'); return; }
+
+  const dishes = getDishes();
+  const emojis = ['🍽️','🥩','🐟','🌶️','🍗','🥒','🍜','🍚','🥭','🍕','🥗','🍣','🥘','🍲','🍤','🍰'];
+
+  if (editingId) {
+    const dish = dishes.find(d => d.id === editingId);
+    if (dish) {
+      dish.name = name;
+      dish.price = price;
+      dish.category = category;
+      dish.ingredients = ingredients ? ingredients.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [];
+      dish.method = method;
+      if (uploadedImage) dish.image = uploadedImage;
+    }
+    showToast('菜品已更新');
+  } else {
+    const newDish = {
+      id: Date.now(),
+      name, price, category,
+      image: uploadedImage,
+      emoji: emojis[Math.floor(Math.random() * emojis.length)],
+      ingredients: ingredients ? ingredients.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [],
+      method
+    };
+    dishes.push(newDish);
+    showToast('菜品已添加');
+  }
+
+  saveDishes(dishes);
+  resetForm();
+  renderCategories();
+  renderDishes();
+}
+
+function editDish(id) {
+  const dishes = getDishes();
+  const d = dishes.find(x => x.id === id);
+  if (!d) return;
+
+  editingId = id;
+  document.getElementById('formName').value = d.name;
+  document.getElementById('formPrice').value = d.price;
+  document.getElementById('formCategory').value = d.category;
+  document.getElementById('formIngredients').value = d.ingredients.join(', ');
+  document.getElementById('formMethod').value = d.method;
+
+  if (d.image) {
+    uploadedImage = d.image;
+    const area = document.getElementById('imgUploadArea');
+    area.classList.add('has-img');
+    area.innerHTML = `<img src="${d.image}"><input type="file" accept="image/*" onchange="handleImageUpload(event)">`;
+  }
+
+  switchAdminTab('add');
+  document.querySelector('.admin-card-title').textContent = '✏️ 编辑菜品';
+  showToast('编辑中：' + d.name);
+}
+
+function deleteDish(id) {
+  if (!confirm('确定删除此菜品？')) return;
+  let dishes = getDishes();
+  dishes = dishes.filter(d => d.id !== id);
+  saveDishes(dishes);
+  renderAdminDishes();
+  renderCategories();
+  renderDishes();
+  showToast('菜品已删除');
+}
+
+function renderAdminDishes() {
+  const dishes = getDishes();
+  const container = document.getElementById('adminDishList');
+
+  if (dishes.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <div class="empty-text">暂无菜品，去添加吧</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">共 ${dishes.length} 道菜品</div>
+    ${dishes.map(d => `
+      <div class="admin-dish-item">
+        <div class="admin-dish-img">
+          ${d.image ? `<img src="${d.image}">` : `<span>${d.emoji || '🍽️'}</span>`}
+        </div>
+        <div class="admin-dish-info">
+          <div class="admin-dish-name">${d.name}</div>
+          <div class="admin-dish-meta">${d.category} · ¥${d.price}</div>
+        </div>
+        <div class="admin-actions">
+          <button class="admin-act-btn edit" onclick="editDish(${d.id})" title="编辑">✏️</button>
+          <button class="admin-act-btn delete" onclick="deleteDish(${d.id})" title="删除">🗑️</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderAdminOrders() {
+  const orders = getOrders();
+  const container = document.getElementById('adminOrdersContainer');
+
+  if (orders.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-text">暂无订单</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = orders.map(o => `
+    <div class="order-card">
+      <div class="order-header">
+        <span class="order-id">订单 #${String(o.id).slice(-6)}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="order-status ${o.status}">${o.status === 'pending' ? '待处理' : '已完成'}</span>
+          ${o.status === 'pending' ? `<button class="admin-act-btn edit" onclick="completeOrder(${o.id})" title="完成" style="font-size:12px;width:auto;padding:4px 10px;border-radius:6px;color:var(--success)">✓ 完成</button>` : ''}
+        </div>
+      </div>
+      <div class="order-items">
+        ${o.items.map(i => `
+          <div class="order-item-line">
+            <span>${i.name} × ${i.qty}</span>
+            <span>¥${(i.price * i.qty).toFixed(2)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="order-total-line">
+        <span>合计</span>
+        <span class="amount">¥${o.total.toFixed(2)}</span>
+      </div>
+      <div class="order-time">🕐 ${o.time}</div>
+    </div>
+  `).join('');
+}
+
+function completeOrder(id) {
+  const orders = getOrders();
+  const order = orders.find(o => o.id === id);
+  if (order) {
+    order.status = 'done';
+    saveOrders(orders);
+    renderAdminOrders();
+    showToast('订单已完成');
+  }
+}
+
+// ===== INIT =====
+function init() {
+  renderCategories();
+  renderDishes();
+  updateCartBadge();
+}
+
+init();
+</script>
+</body>
+</html>
